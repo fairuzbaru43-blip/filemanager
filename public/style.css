@@ -905,3 +905,14 @@ button.folder-name:focus-visible { text-decoration: underline; text-decoration-c
     object-fit: contain;
   }
 }
+
+/* Keep phone photo frames the same size while preserving each image */
+@media (max-width: 680px) {
+  .table-card.grid-mode #fileRows tr.has-thumbnail .file-card-thumbnail {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--surface-3);
+  }
+}
