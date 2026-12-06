@@ -893,3 +893,15 @@ button.folder-name:focus-visible { text-decoration: underline; text-decoration-c
 @media (max-width: 680px) {
   .table-card.grid-mode #fileRows tr.has-thumbnail .file-card-thumbnail { height: 102px; }
 }
+
+/* Preserve each photo's natural proportions on phones */
+@media (max-width: 680px) {
+  .table-card.grid-mode #fileRows tr.has-thumbnail .file-card-thumbnail {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+}
