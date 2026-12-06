@@ -6,6 +6,9 @@ let recentFiles = [];
 let selectedFileId = null;
 let crumbs = [];
 let sortOrder = "name-asc";
+let fileViewMode = "grid";
+try { fileViewMode = localStorage.getItem("drivebox:file-view-mode") === "list" ? "list" : "grid"; } catch {}
+let fileInfoVisible = false;
 const nameCollator = new Intl.Collator("id", { numeric: true, sensitivity: "base" });
 let pinnedFolders = [];
 let authFlowVersion = 0;
@@ -621,6 +624,31 @@ $("sortSelect").addEventListener("change", event => {
   sortOrder = event.target.value;
   renderFiles();
 });
+function setFileViewMode(mode) {
+  fileViewMode = mode === "grid" ? "grid" : "list";
+  $("tableCard").classList.toggle("grid-mode", fileViewMode === "grid");
+  for (const [id, selected] of [["listViewBtn", fileViewMode === "list"], ["gridViewBtn", fileViewMode === "grid"]]) {
+    const button = $(id);
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  try { localStorage.setItem("drivebox:file-view-mode", fileViewMode); } catch {}
+  renderFiles();
+}
+$("listViewBtn").addEventListener("click", () => setFileViewMode("list"));
+$("gridViewBtn").addEventListener("click", () => setFileViewMode("grid"));
+$("fileInfoToggle").addEventListener("click", () => {
+  fileInfoVisible = !fileInfoVisible;
+  $("fileDetails").classList.toggle("hidden", !fileInfoVisible);
+  $("fileBrowser").classList.toggle("details-hidden", !fileInfoVisible);
+  const button = $("fileInfoToggle");
+  button.setAttribute("aria-expanded", String(fileInfoVisible));
+  button.setAttribute("aria-label", fileInfoVisible ? "Hide file details" : "Show file details");
+  button.title = fileInfoVisible ? "Hide file details" : "Show file details";
+});
+setFileViewMode(fileViewMode);
+$("fileDetails").classList.toggle("hidden", !fileInfoVisible);
+$("fileBrowser").classList.toggle("details-hidden", !fileInfoVisible);
 document.querySelector(".table-wrap").addEventListener("contextmenu", event => showContextMenu(event));
 document.addEventListener("click", event => {
   if (!$("contextMenu").contains(event.target)) hideContextMenu();
@@ -671,6 +699,7 @@ function renderPinnedCard(folder, index) {
   card.className = "pinned-card";
   card.draggable = true;
   card.dataset.folderId = folder.id;
+  card.addEventListener("click", event => { if (event.target.closest("button")) return; openPinnedFolder(folder); });
   card.addEventListener("dragstart", event => {
     event.dataTransfer?.setData("text/plain", folder.id);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
@@ -866,6 +895,7 @@ function renderFiles() {
   for (const file of items) {
     const folder = file.mimeType === "application/vnd.google-apps.folder";
     const tr = document.createElement("tr");
+    if (folder) tr.classList.add("folder-row");
     if (selectedFileId === file.id) tr.classList.add("selected");
     tr.addEventListener("click", event => {
       if (event.target.closest(".small-action")) return;
@@ -886,11 +916,40 @@ function renderFiles() {
     const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg"); glyph.setAttribute("viewBox", "0 0 24 24"); glyph.setAttribute("aria-hidden", "true");
     const glyphPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
     glyphPath.setAttribute("d", folder ? "M3.5 6.5A1.5 1.5 0 0 1 5 5h5l2 2h7A1.5 1.5 0 0 1 20.5 8.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z" : "M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V3.5Zm8 0v4h4M9 12h6m-6 3h6");
+    if (!folder && isPreviewableImage(file)) {
+      tr.classList.add("has-thumbnail");
+      glyphPath.setAttribute("d", "M4 5h16v14H4z M4 15l4-4 3 3 3-4 6 7 M9 9h.01");
+    }
     glyph.append(glyphPath); icon.append(glyph); wrap.append(icon);    if (folder) {
       const btn = document.createElement("button"); btn.className = "folder-name"; btn.textContent = file.name;
       wrap.append(btn);
     } else { const span = document.createElement("span"); span.textContent = file.name; wrap.append(span); }
-    nameCell.append(wrap); tr.append(nameCell);
+    nameCell.append(wrap);
+    if (!folder && isPreviewableImage(file)) {
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "file-card-thumbnail";
+      thumbnail.src = `/api/download?id=${encodeURIComponent(file.id)}&thumbnail=1`;
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.decoding = "async";
+      thumbnail.addEventListener("error", async () => {
+        if (thumbnail.dataset.errorChecked) return;
+        thumbnail.dataset.errorChecked = "true";
+        try {
+          const response = await fetch(thumbnail.src, { credentials: "same-origin" });
+          const contentType = response.headers.get("content-type") || "unknown response";
+          const payload = response.ok ? {} : await response.json().catch(() => ({}));
+          const detail = response.ok
+            ? `server mengirim ${contentType}, tetapi gambar tidak terbaca`
+            : `HTTP ${response.status}: ${payload.error || contentType}`;
+          showNotice(`Pratinjau "${file.name}" gagal dimuat (${detail}).`, true);
+        } catch {
+          showNotice(`Endpoint gambar untuk "${file.name}" tidak dapat dijangkau.`, true);
+        }
+      });
+      nameCell.append(thumbnail);
+    }
+    tr.append(nameCell);
     addCell(tr, folder ? "Folder" : (file.mimeType || "File").split("/").pop());
     addCell(tr, folder ? "—" : formatSize(file.size));
     addCell(tr, file.modifiedTime ? new Date(file.modifiedTime).toLocaleString("id-ID") : "—");
@@ -929,7 +988,27 @@ function renderFiles() {
     }
     const del = document.createElement("button"); del.className = "small-action delete-action"; del.textContent = "Hapus";
     del.addEventListener("click", () => deleteItem(file));
-    actions.append(del); tr.append(actions); tbody.append(tr);
+    actions.append(del);
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "small-action grid-more-action";
+    const moreIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    moreIcon.setAttribute("viewBox", "0 0 24 24");
+    moreIcon.setAttribute("aria-hidden", "true");
+    for (const y of [5, 12, 19]) {
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", "12");
+      dot.setAttribute("cy", String(y));
+      dot.setAttribute("r", "1.7");
+      moreIcon.append(dot);
+    }
+    more.append(moreIcon);
+    more.setAttribute("aria-label", "Menu opsi file");
+    more.title = "Menu opsi";
+    more.addEventListener("click", event => { event.stopPropagation(); showContextMenu(event, file); });
+    if (fileViewMode === "grid") nameCell.append(more);
+    else if (folder) actions.append(more);
+    tr.append(actions); tbody.append(tr);
   }
   renderFileDetails();
 }
