@@ -5,6 +5,8 @@ let allFiles = [];
 let recentFiles = [];
 let selectedFileId = null;
 let crumbs = [];
+let folderHistory = [];
+let folderHistoryIndex = -1;
 let sortOrder = "name-asc";
 let fileViewMode = "grid";
 try { fileViewMode = localStorage.getItem("drivebox:file-view-mode") === "list" ? "list" : "grid"; } catch {}
@@ -658,7 +660,32 @@ for (const eventName of ["pointerdown", "keydown", "scroll", "touchstart", "mous
   document.addEventListener(eventName, resetInactivityTimer, { passive: true });
 }
 
-async function loadFiles(parentId = null, reset = false) {
+function recordFolderLocation(id, mode) {
+  if (mode === "push") {
+    if (folderHistoryIndex >= 0 && folderHistory[folderHistoryIndex]?.id === id) {
+      folderHistory[folderHistoryIndex].crumbs = crumbs.map(crumb => ({ ...crumb }));
+    } else {
+      folderHistory = folderHistory.slice(0, folderHistoryIndex + 1);
+      folderHistory.push({ id, crumbs: crumbs.map(crumb => ({ ...crumb })) });
+      folderHistoryIndex = folderHistory.length - 1;
+    }
+  }
+  updateFolderHistoryButtons();
+}
+function moveFolderHistory(offset) {
+  const nextIndex = folderHistoryIndex + offset;
+  if (nextIndex < 0 || nextIndex >= folderHistory.length) return;
+  folderHistoryIndex = nextIndex;
+  const location = folderHistory[folderHistoryIndex];
+  crumbs = location.crumbs.map(crumb => ({ ...crumb }));
+  loadFiles(location.id, location.id === rootId, "history");
+}
+function updateFolderHistoryButtons() {
+  const back = $("folderBackBtn"), forward = $("folderForwardBtn");
+  if (back) back.disabled = folderHistoryIndex <= 0;
+  if (forward) forward.disabled = folderHistoryIndex < 0 || folderHistoryIndex >= folderHistory.length - 1;
+}
+async function loadFiles(parentId = null, reset = false, historyMode = "push") {
   clearNotice();
   if (reset || (parentId && parentId !== currentParent)) selectedFileId = null;
   const tbody = $("fileRows");
@@ -671,6 +698,7 @@ async function loadFiles(parentId = null, reset = false) {
     rootId = data.rootId; currentParent = parentId || rootId; allFiles = data.files || [];
     $("fileCount").textContent = String(allFiles.length);
     if (reset || !parentId) crumbs = [{ id: rootId, name: "Semua file" }];
+    recordFolderLocation(currentParent, historyMode);
     renderCrumbs(); renderFiles(); renderPinnedFolders(); renderDashboard();
     await loadRecentFiles();
     return true;
@@ -691,7 +719,7 @@ function createFolderGlyph(className = "folder-art") {
 }
 function openPinnedFolder(folder) {
   crumbs = Array.isArray(folder.path) ? folder.path : [{ id: rootId, name: "All files" }, folder];
-  loadFiles(folder.id, true);
+  loadFiles(folder.id, false);
   navigateTo("filesSection");
 }
 function renderPinnedCard(folder, index) {
@@ -843,12 +871,24 @@ function renderDashboard() {
   renderRecentFiles("recentFiles", recentFiles);
 }
 function renderCrumbs() {
-  $("breadcrumbs").replaceChildren();
+  const container = $("breadcrumbs");
+  container.replaceChildren();
+  const controls = document.createElement("span");
+  controls.className = "folder-history-controls";
+  for (const [id, symbol, label, offset] of [["folderBackBtn", String.fromCharCode(8249), "Kembali ke folder sebelumnya", -1], ["folderForwardBtn", String.fromCharCode(8250), "Maju ke folder berikutnya", 1]]) {
+    const button = document.createElement("button");
+    button.type = "button"; button.id = id; button.className = "folder-history-btn";
+    button.textContent = symbol; button.setAttribute("aria-label", label); button.title = label;
+    button.addEventListener("click", () => moveFolderHistory(offset));
+    controls.append(button);
+  }
+  container.append(controls);
+  updateFolderHistoryButtons();
   crumbs.forEach((crumb, index) => {
     const btn = document.createElement("button"); btn.className = "crumb"; btn.textContent = crumb.name;
     btn.addEventListener("click", () => { crumbs = crumbs.slice(0, index + 1); loadFiles(crumb.id, index === 0); });
-    $("breadcrumbs").append(btn);
-    if (index < crumbs.length - 1) { const sep = document.createElement("span"); sep.textContent = "›"; $("breadcrumbs").append(sep); }
+    container.append(btn);
+    if (index < crumbs.length - 1) { const sep = document.createElement("span"); sep.textContent = String.fromCharCode(8250); container.append(sep); }
   });
 }
 function formatSize(bytes) {
