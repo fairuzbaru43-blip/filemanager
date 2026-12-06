@@ -2,76 +2,98 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7fb">
   <title>DriveBox — File Manager</title>
-  <link rel="stylesheet" href="style.css">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261206-blue">
 </head>
 <body>
-  <main id="loginView" class="login-wrap">
-    <form id="loginForm" class="login-card">
-      <div class="brand-mark">R</div>
-      <h1>RuzBox</h1>
-      <p class="muted">File manager bersama</p>
-      <label for="username">Username</label>
-      <input id="username" name="username" autocomplete="username" required maxlength="100">
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-      <button class="primary full" type="submit">Masuk</button>
-      <p id="loginMessage" class="message" role="status"></p>
-    </form>
+  <main id="loginView" class="login-shell">
+    <section class="login-story" aria-label="Tentang DriveBox">
+      <a class="brand brand-light" href="#" aria-label="DriveBox beranda"><span class="brand-mark">D</span><span>DriveBox</span></a>
+      <div class="story-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> RUANG KERJA BERSAMA</span>
+        <h1>Semua file.<br><span>Satu ruang.</span></h1>
+        <p>Simpan, temukan, dan kelola file bersama dengan lebih mudah.</p>
+      </div>
+      <div class="story-footer"><span class="story-orbit orbit-one"></span><span class="story-orbit orbit-two"></span><span class="story-orbit orbit-three"></span><span class="story-caption">Ruang yang rapi untuk ide yang terus bergerak.</span></div>
+    </section>
+    <section class="login-panel">
+      <button id="loginThemeBtn" class="icon-button login-theme" type="button" aria-label="Ganti tema" title="Ganti tema"><span class="theme-icon" aria-hidden="true"></span></button>
+      <form id="loginForm" class="login-card">
+        <a class="brand brand-mobile" href="#" aria-label="DriveBox beranda"><span class="brand-mark">D</span><span>DriveBox</span></a>
+        <div class="login-intro"><span class="eyebrow">SELAMAT DATANG KEMBALI</span><h2>Masuk ke DriveBox</h2><p>Gunakan akun yang diberikan administrator.</p></div>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required maxlength="100" placeholder="Masukkan username">
+        <label for="password">Password</label>
+        <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Masukkan password"><button id="passwordToggle" class="password-toggle" type="button" aria-label="Tampilkan password" aria-pressed="false">Tampilkan</button></div>
+        <button id="loginSubmit" class="primary full" type="submit"><span>Masuk</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+        <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+        <p class="login-footnote"><span class="secure-dot"></span> Akses aman ke penyimpanan bersama</p>
+      </form>
+      <div class="panel-footer">© DriveBox · File manager bersama</div>
+    </section>
   </main>
 
   <div id="appView" class="app hidden">
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark small">D</span><strong>DriveBox</strong></div>
-      <button id="homeBtn" class="nav-item active">▦ &nbsp; Semua file</button>
-      <div class="folder-tree-section">
-        <div class="folder-tree-heading">Folder disematkan</div>
-        <div id="folderTree" class="folder-tree"></div>
+      <a class="brand" href="#" aria-label="DriveBox"><span class="brand-mark">D</span><span>DriveBox</span></a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Navigasi workspace">
+        <button id="homeBtn" class="side-nav-item active" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5v-9Z"/><path d="M9 21v-7h6v7"/></svg><span>Dashboard</span></button>
+        <button id="filesNavBtn" class="side-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h5l2 2h7A1.5 1.5 0 0 1 20.5 8.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z"/></svg><span>My Files</span></button>
+        <button id="historyNavBtn" class="side-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>History</span></button>
+      </nav>
+      <section class="sidebar-pins" aria-label="Quick access pinned folders"><div class="sidebar-section-heading"><span>Pinned folders</span><span id="pinnedCount" class="side-count">0</span></div><div id="folderTree" class="folder-tree"></div></section>
+      <div class="sidebar-bottom">
+        <div class="sidebar-storage"><span class="storage-symbol">G</span><div><strong id="sidebarStorageValue">Drive storage</strong><small id="sidebarStorageLabel">Checking quota...</small></div></div>
+        <button id="profileSidebarBtn" class="profile-sidebar" type="button"><span class="avatar">D</span><span class="profile-sidebar-text"><strong id="sidebarUserName">User</strong><small id="sidebarUserRole">Account</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <div class="sidebar-note">Penyimpanan bersama<br><span>Google Drive</span></div>
-      <button id="logoutBtn" class="nav-item logout">↪ &nbsp; Keluar</button>
     </aside>
     <section class="main">
       <header class="topbar">
-        <div><h1>File Manager</h1><p class="muted">Kelola file bersama dalam satu tempat.</p></div>
-        <span id="userBadge" class="user-badge">Pengguna</span>
+        <label class="search-wrap top-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="searchInput" class="search" type="search" placeholder="Search files, folders..." aria-label="Search files"><kbd>Ctrl K</kbd></label>
+        <div class="topbar-actions"><button id="desktopThemeBtn" class="icon-button desktop-theme" type="button" aria-label="Switch theme" title="Switch theme"><span class="theme-icon" aria-hidden="true"></span></button><button id="desktopProfileBtn" class="top-profile" type="button" aria-haspopup="true" aria-expanded="false"><span id="userBadge" class="avatar">D</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></div>
       </header>
-      <div class="toolbar">
-        <input id="searchInput" class="search" type="search" placeholder="Cari file atau folder..." aria-label="Cari file">
-        <select id="sortSelect" class="sort-select" aria-label="Urutkan file dan folder">
-          <option value="name-asc">Nama (A–Z)</option>
-          <option value="name-desc">Nama (Z–A)</option>
-          <option value="size-desc">Ukuran (terbesar)</option>
-          <option value="size-asc">Ukuran (terkecil)</option>
-          <option value="newest">Terbaru</option>
-          <option value="oldest">Terlama</option>
-        </select>
-        <div class="actions">
-          <button id="newFolderBtn" class="secondary">＋ Folder</button>
-          <label class="primary upload-label">↑ Upload<input id="uploadInput" type="file" multiple hidden></label>
-        </div>
-      </div>
-      <p class="drop-hint">Seret file atau folder dari File Explorer ke halaman ini untuk upload. Maksimal 1 GB per file.</p>
-      <div id="breadcrumbs" class="breadcrumbs"></div>
-      <div id="notice" class="notice hidden" role="status"></div>
-      <div class="file-browser">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Nama</th><th>Jenis</th><th>Ukuran</th><th>Terakhir diubah</th><th>Aksi</th></tr></thead>
-            <tbody id="fileRows"><tr><td colspan="5" class="empty">Memuat file...</td></tr></tbody>
-          </table>
-        </div>
-        <aside id="fileDetails" class="file-details" aria-live="polite">
-          <h2>Detail file</h2>
-          <p class="file-details-empty">Pilih file atau folder untuk melihat detailnya.</p>
-        </aside>
-      </div>
-      <p class="footnote">File disimpan di Google Drive yang telah dihubungkan oleh administrator.</p>
+      <main class="dashboard-content">
+        <section id="dashboardSection" class="welcome-panel">
+          <div class="welcome-copy"><div class="greeting-pill"><span class="status-dot"></span><span>Good day, <strong id="greetingName">there</strong></span><span aria-hidden="true">✦</span></div><h1>Your files,<br><span>your space.</span></h1><p>Store, manage, and access your files anytime, anywhere.</p><div class="welcome-actions"><button id="dashboardUploadBtn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>Upload files</button><button id="dashboardFolderBtn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h5l2 2h7A1.5 1.5 0 0 1 20.5 9v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V7Z"/><path d="M12 11v6m-3-3h6"/></svg>Create folder</button></div></div>
+          <div class="hero-visual" aria-hidden="true"><div class="hero-glow"></div><div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div><div class="hero-cloud"><svg viewBox="0 0 180 140"><path d="M46 112h91a27 27 0 0 0 2-54 49 49 0 0 0-94-4 30 30 0 0 0 1 58Z"/><path class="cloud-arrow" d="M91 105V66m-16 16 16-16 16 16"/></svg></div><span class="float-file float-image"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="float-file float-doc"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/></svg></span><span class="float-file float-play"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg></span></div>
+        </section>
+        <section id="storageOverview" class="storage-overview dashboard-card">
+          <div class="card-heading"><div class="heading-title"><span class="heading-icon chart-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9h4v10m4 0V4h4v15m4 0v-7h4v7"/></svg></span><div><h2>Storage overview</h2><p>Your Google account storage usage</p></div></div><span id="storageStatus" class="storage-account-label">Loading account quota</span></div>
+          <div class="storage-content"><div class="storage-ring-wrap"><svg class="storage-ring" viewBox="0 0 120 120" role="img" aria-label="Storage quota usage"><circle class="ring-track" cx="60" cy="60" r="48"/><circle id="storageRing" class="ring-progress" cx="60" cy="60" r="48"/></svg><div class="ring-label"><strong id="storagePercent">--</strong><span>used</span></div></div><div class="storage-legend"><div class="storage-stat"><span class="legend-dot used-dot"></span><span>Used storage</span><strong id="storageUsed">--</strong></div><div class="storage-stat"><span class="legend-dot available-dot"></span><span>Available</span><strong id="storageAvailable">--</strong></div><div class="storage-stat"><span class="legend-dot total-dot"></span><span>Total storage</span><strong id="storageTotal">--</strong></div><p id="storageHint" class="storage-hint">Usage reported by Google Drive.</p></div><div class="usage-visual"><div class="usage-visual-title"><span>Usage</span><span id="storageUsageLabel">Waiting for Drive...</span></div><div class="usage-track"><span id="storageUsageBar"></span></div><div class="usage-foot"><span>Google account</span><span id="storageAccountUsage">--</span></div></div></div>
+        </section>
+        <section id="pinnedDashboard" class="dashboard-card pinned-dashboard">
+          <div class="section-title-row"><div class="section-title"><span class="heading-icon pin-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-4 1-4 4-1 5-2 2-2-7-7-2 2-2 5-1 4-4 1-4Z"/></svg></span><div><h2>Pinned folders</h2><p>Your important folders, always within reach.</p></div></div><button id="managePinsBtn" class="text-link" type="button">Manage all <span aria-hidden="true">→</span></button></div>
+          <div id="pinnedCards" class="pinned-grid"><div class="dashboard-empty">Your pinned folders will appear here.</div></div>
+        </section>
+        <section id="recentSection" class="dashboard-card recent-dashboard">
+          <div class="section-title-row"><div class="section-title"><span class="heading-icon recent-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><div><h2>History</h2><p>A few of your latest files.</p></div></div><button id="seeHistoryBtn" class="text-link" type="button">See all history <span aria-hidden="true">→</span></button></div>
+          <div id="recentFiles" class="recent-list"><div class="dashboard-empty">Recent files will appear here.</div></div>
+        </section>
+        <section id="historyPage" class="dashboard-card history-page">
+          <div class="section-title-row"><div class="section-title"><span class="heading-icon recent-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><div><h2>History</h2><p>Latest files in the current folder.</p></div></div></div>
+          <div id="historyFiles" class="recent-list"><div class="dashboard-empty">Loading history...</div></div>
+        </section>
+        <section id="filesSection" class="files-section">
+          <header class="files-section-heading"><div><div class="breadcrumbs" id="breadcrumbs"></div><h2>My files</h2><p>Browse files and folders in the current location.</p></div><div class="files-heading-actions"><select id="sortSelect" class="sort-select" aria-label="Sort files and folders"><option value="name-asc">Name (A–Z)</option><option value="name-desc">Name (Z–A)</option><option value="size-desc">Largest</option><option value="size-asc">Smallest</option><option value="newest">Newest</option><option value="oldest">Oldest</option></select><button id="newFolderBtn" class="secondary" type="button">+ Folder</button><label class="primary upload-label">Upload<input id="uploadInput" type="file" multiple hidden></label></div></header>
+          <p class="drop-hint">Drop files or folders here to upload. Maximum 1 GB per file.</p><div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+          <div class="file-browser"><div class="table-card"><div class="table-heading"><span class="table-heading-icon" aria-hidden="true">▤</span><span>Folder contents</span><span id="fileCount" class="file-count">—</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Modified</th><th>Actions</th></tr></thead><tbody id="fileRows"><tr><td colspan="5" class="empty">Loading files...</td></tr></tbody></table></div></div><aside id="fileDetails" class="file-details" aria-live="polite"><div class="details-top"><span class="details-icon" aria-hidden="true">✧</span><span>FILE DETAILS</span></div><h2>Choose an item</h2><p class="file-details-empty">Select a file or folder to see its details.</p></aside></div>
+        </section>
+        <footer class="footnote"><span>DriveBox</span><span>Files are stored in the Google Drive account connected by your administrator.</span></footer>
+      </main>
     </section>
-  </div>
-  <div id="contextMenu" class="context-menu hidden" role="menu" aria-label="Aksi item"></div>
-  <script src="app.js" defer></script>
+    <nav class="mobile-nav" aria-label="Primary navigation">
+      <button id="mobileHomeBtn" class="mobile-nav-item active" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5v-9Z"/><path d="M9 21v-7h6v7"/></svg><span>Home</span></button>
+      <button id="mobileFilesBtn" class="mobile-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h5l2 2h7A1.5 1.5 0 0 1 20.5 8.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z"/></svg><span>Files</span></button>
+      <button id="mobileUploadBtn" class="mobile-upload" type="button" aria-label="Upload files"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></span><small>Upload</small></button>
+      <button id="mobileHistoryBtn" class="mobile-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>History</span></button>
+      <button id="mobileProfileBtn" class="mobile-nav-item" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Me</span></button>
+    </nav>
+    <div id="profileMenu" class="profile-menu hidden" role="menu" aria-label="Profile menu"><div class="profile-menu-heading"><span id="profileMenuAvatar" class="avatar">D</span><span><strong id="profileMenuName">User</strong><small id="profileMenuRole">Account</small></span></div><button id="profileThemeBtn" class="profile-menu-item" type="button"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Theme</span></button><button id="logoutBtn" class="profile-menu-item profile-logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5.5A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19H10M14 8l4 4-4 4m4-4H9"/></svg><span>Log out</span></button></div>
+  </div>  <div id="contextMenu" class="context-menu hidden" role="menu" aria-label="Aksi item"></div>
+  <script src="app.js?v=20261206-sidebar-cleanup" defer></script>
 </body>
 </html>
