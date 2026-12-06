@@ -93,6 +93,16 @@ $("dashboardUploadBtn").addEventListener("click", () => $("uploadInput").click()
 $("dashboardFolderBtn").addEventListener("click", () => $("newFolderBtn").click());
 $("managePinsBtn").addEventListener("click", () => navigateTo("pinnedDashboard"));
 $("seeHistoryBtn").addEventListener("click", () => navigateTo("historyPage"));
+$("imagePreviewCloseBtn").addEventListener("click", () => $("imagePreviewDialog").close());
+$("imagePreviewDialog").addEventListener("click", event => {
+  if (event.target === $("imagePreviewDialog")) $("imagePreviewDialog").close();
+});
+$("imagePreviewDialog").addEventListener("close", () => {
+  $("imagePreviewImage").removeAttribute("src");
+  $("imagePreviewImage").alt = "";
+  $("imagePreviewError").classList.add("hidden");
+  $("imagePreviewImage").classList.remove("hidden");
+});
 for (const id of ["desktopProfileBtn", "profileSidebarBtn", "mobileProfileBtn"]) {
   $(id).addEventListener("click", event => openProfileMenu(event.currentTarget));
 }
@@ -125,7 +135,7 @@ async function api(path, options = {}) {
     error.status = res.status;
     if (res.status === 401 && path !== "login" && path !== "logout") {
       showLogin();
-      $("loginMessage").textContent = error.message;
+      if (path !== "me") $("loginMessage").textContent = "Sesi berakhir. Silakan masuk kembali.";
     }
     throw error;
   }
@@ -408,6 +418,7 @@ function showLogin() {
   currentRole = null;
   currentUsername = null;
   closeProfileMenu();
+  $("loginMessage").textContent = "";
   $("loginView").classList.remove("hidden");
   $("appView").classList.add("hidden");
 }
@@ -892,6 +903,10 @@ function renderFiles() {
         "application/vnd.google-apps.presentation",
         "application/vnd.google-apps.drawing"
       ].includes(file.mimeType);
+      if (isPreviewableImage(file)) {
+        const preview = document.createElement("button"); preview.className = "small-action"; preview.textContent = "Lihat";
+        preview.addEventListener("click", () => showImagePreview(file)); actions.append(preview);
+      }
       if (!nativeGoogleFile || canExport) {
         const dl = document.createElement("button"); dl.className = "small-action"; dl.textContent = "Unduh";
         dl.addEventListener("click", () => { window.location.href = `/api/download?id=${encodeURIComponent(file.id)}`; });
@@ -918,19 +933,45 @@ function renderFiles() {
   }
   renderFileDetails();
 }
+const PREVIEWABLE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/avif"]);
+function isPreviewableImage(file) { return PREVIEWABLE_IMAGE_TYPES.has(file.mimeType); }
+function showImagePreview(file) {
+  if (!isPreviewableImage(file)) return false;
+  const dialog = $("imagePreviewDialog");
+  const image = $("imagePreviewImage");
+  const error = $("imagePreviewError");
+  $("imagePreviewTitle").textContent = file.name;
+  $("imagePreviewStatus").textContent = "Memuat gambar...";
+  error.classList.add("hidden");
+  image.classList.remove("hidden");
+  image.alt = file.name;
+  image.onload = () => { $("imagePreviewStatus").textContent = "Gambar berhasil dimuat"; };
+  image.onerror = () => {
+    image.classList.add("hidden");
+    error.classList.remove("hidden");
+    $("imagePreviewStatus").textContent = "Pratinjau gagal dimuat";
+  };
+  image.src = `/api/download?id=${encodeURIComponent(file.id)}&preview=1`;
+  $("imagePreviewDownload").href = `/api/download?id=${encodeURIComponent(file.id)}`;
+  const driveLink = $("imagePreviewDriveLink");
+  driveLink.classList.toggle("hidden", !file.webViewLink);
+  driveLink.href = file.webViewLink || "#";
+  if (!dialog.open) dialog.showModal();
+  return true;
+}
 function openFile(file) {
   if (file.mimeType === "application/vnd.google-apps.folder") {
     crumbs.push({ id: file.id, name: file.name });
     loadFiles(file.id);
     return;
   }
+  if (showImagePreview(file)) return;
   if (!file.webViewLink) {
     showNotice(`File "${file.name}" tidak memiliki tautan untuk dibuka.`, true);
     return;
   }
   window.open(file.webViewLink, "_blank", "noopener,noreferrer");
-}
-function renderFileDetails() {
+}function renderFileDetails() {
   const panel = $("fileDetails");
   panel.replaceChildren();
   const title = document.createElement("h2");
@@ -975,12 +1016,17 @@ function renderFileDetails() {
     open.addEventListener("click", () => openFile(file));
     panel.append(open);
   } else {
+    if (isPreviewableImage(file)) {
+      const preview = document.createElement("button");
+      preview.type = "button"; preview.className = "primary file-details-open"; preview.textContent = "Lihat gambar";
+      preview.addEventListener("click", () => showImagePreview(file)); panel.append(preview);
+    }
     if (file.webViewLink) {
       const open = document.createElement("button");
       open.type = "button";
-      open.className = "primary file-details-open";
+      open.className = "secondary file-details-open";
       open.textContent = "Buka di Google Drive";
-      open.addEventListener("click", () => openFile(file));
+      open.addEventListener("click", () => window.open(file.webViewLink, "_blank", "noopener,noreferrer"));
       panel.append(open);
     }
     const nativeGoogleFile = file.mimeType.startsWith("application/vnd.google-apps.");

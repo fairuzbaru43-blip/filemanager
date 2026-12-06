@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f6f7fb">
   <title>DriveBox — File Manager</title>
   <script src="theme-init.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261206-blue">
+  <link rel="stylesheet" href="style.css?v=20261206-image-preview">
 </head>
 <body>
   <main id="loginView" class="login-shell">
@@ -93,7 +93,11 @@
       <button id="mobileProfileBtn" class="mobile-nav-item" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Me</span></button>
     </nav>
     <div id="profileMenu" class="profile-menu hidden" role="menu" aria-label="Profile menu"><div class="profile-menu-heading"><span id="profileMenuAvatar" class="avatar">D</span><span><strong id="profileMenuName">User</strong><small id="profileMenuRole">Account</small></span></div><button id="profileThemeBtn" class="profile-menu-item" type="button"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Theme</span></button><button id="logoutBtn" class="profile-menu-item profile-logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5.5A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19H10M14 8l4 4-4 4m4-4H9"/></svg><span>Log out</span></button></div>
-  </div>  <div id="contextMenu" class="context-menu hidden" role="menu" aria-label="Aksi item"></div>
-  <script src="app.js?v=20261206-sidebar-cleanup" defer></script>
+    <dialog id="imagePreviewDialog" class="image-preview-dialog" aria-labelledby="imagePreviewTitle">
+      <header class="image-preview-header"><div><strong id="imagePreviewTitle">Pratinjau gambar</strong><small id="imagePreviewStatus">Memuat gambar...</small></div><button id="imagePreviewCloseBtn" class="icon-button" type="button" aria-label="Tutup pratinjau"><svg class="image-preview-close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="image-preview-stage"><img id="imagePreviewImage" alt="" /><p id="imagePreviewError" class="image-preview-error hidden" role="status">Gambar tidak dapat ditampilkan.</p></div>
+      <footer class="image-preview-actions"><a id="imagePreviewDownload" class="secondary" href="#">Unduh</a><a id="imagePreviewDriveLink" class="primary" href="#" target="_blank" rel="noopener noreferrer">Buka di Google Drive</a></footer>
+    </dialog>  </div>  <div id="contextMenu" class="context-menu hidden" role="menu" aria-label="Aksi item"></div>
+  <script src="app.js?v=20261206-image-preview" defer></script>
 </body>
 </html>
