@@ -477,7 +477,7 @@ async function loadFiles(parentId = null, reset = false) {
     return true;
   } catch (e) {
     if (/login|sesi/i.test(e.message)) {
-      showLogin(); $("loginMessage").textContent = e.message;
+      showLogin(); if (e.message === "Browser tidak mengirim cookie sesi. Silakan login kembali.") { $("loginMessage").textContent = ""; } else { $("loginMessage").textContent = e.message; }
     }
     else showNotice(e.message, true);
     return false;
