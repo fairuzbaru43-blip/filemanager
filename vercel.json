@@ -1,34 +1,40 @@
 {
-  "functions": {
-    "api/router.js": { "maxDuration": 60 }
-  },
-  "rewrites": [
-    { "source": "/api/copy", "destination": "/api/router?route=copy" },
-    { "source": "/api/delete", "destination": "/api/router?route=delete" },
-    { "source": "/api/download", "destination": "/api/router?route=download" },
-    { "source": "/api/files", "destination": "/api/router?route=files" },
-    { "source": "/api/folders", "destination": "/api/router?route=folders" },
-    { "source": "/api/login", "destination": "/api/router?route=login" },
-    { "source": "/api/logout", "destination": "/api/router?route=logout" },
-    { "source": "/api/me", "destination": "/api/router?route=me" },
-    { "source": "/api/move", "destination": "/api/router?route=move" },
-    { "source": "/api/pinned", "destination": "/api/router?route=pinned" },
-    { "source": "/api/recent", "destination": "/api/router?route=recent" },
-    { "source": "/api/rename", "destination": "/api/router?route=rename" },
-    { "source": "/api/storage", "destination": "/api/router?route=storage" },
-    { "source": "/api/upload", "destination": "/api/router?route=upload" },
-    { "source": "/api/visibility", "destination": "/api/router?route=visibility" }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }
-      ]
-    }
-  ]
+    "functions":  {
+                      "api/router.js":  {
+                                            "maxDuration":  60
+                                        }
+                  },
+    "rewrites":  [
+                     {
+                         "source":  "/api/:endpoint",
+                         "destination":  "/api/router"
+                     }
+                 ],
+    "headers":  [
+                    {
+                        "source":  "/(.*)",
+                        "headers":  [
+                                        {
+                                            "key":  "X-Content-Type-Options",
+                                            "value":  "nosniff"
+                                        },
+                                        {
+                                            "key":  "X-Frame-Options",
+                                            "value":  "DENY"
+                                        },
+                                        {
+                                            "key":  "Referrer-Policy",
+                                            "value":  "strict-origin-when-cross-origin"
+                                        },
+                                        {
+                                            "key":  "Permissions-Policy",
+                                            "value":  "camera=(), microphone=(), geolocation=()"
+                                        },
+                                        {
+                                            "key":  "Content-Security-Policy",
+                                            "value":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; connect-src \u0027self\u0027; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027"
+                                        }
+                                    ]
+                    }
+                ]
 }
