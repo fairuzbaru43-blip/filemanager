@@ -4,7 +4,7 @@
   "private": true,
   "description": "File Manager bersama dengan Google Drive dan login username/password",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "node scripts/dev-server.js",

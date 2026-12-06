@@ -86,7 +86,7 @@ test("auth configuration reports missing names and Redis sessions revoke logout 
     assert.equal(await requireAuth({ headers: {}, socket: {} }, unauthorized), null);
     assert.equal(unauthorized.statusCode, 401);
 
-    const filesHandler = require("../api/files");
+    const filesHandler = require("../lib/api-handlers/files");
     const apiUnauthorized = response();
     await filesHandler({ method: "GET", headers: {}, socket: {}, query: {} }, apiUnauthorized);
     assert.equal(apiUnauthorized.statusCode, 401);

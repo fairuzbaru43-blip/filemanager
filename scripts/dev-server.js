@@ -103,7 +103,7 @@ const server = http.createServer(async (req, res) => {
 
   const endpoint = path.basename(url.pathname);
   if (!/^[a-z]+$/.test(endpoint)) return sendError(res, 404, "Endpoint tidak ditemukan.");
-  const endpointPath = path.join(projectRoot, "api", `${endpoint}.js`);
+  const endpointPath = path.join(projectRoot, "lib", "api-handlers", `${endpoint}.js`);
   if (!fs.existsSync(endpointPath)) return sendError(res, 404, "Endpoint tidak ditemukan.");
   let handler;
   try {

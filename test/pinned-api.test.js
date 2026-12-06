@@ -45,7 +45,7 @@ Module._load = function (request, parent, isMain) {
   if (request === "../lib/drive-error-response" && parent?.filename.endsWith("api\\pinned.js")) return responseMock;
   return originalLoad.call(this, request, parent, isMain);
 };
-try { handler = require("../api/pinned"); }
+try { handler = require("../lib/api-handlers/pinned"); }
 finally { Module._load = originalLoad; }
 
 function response() {

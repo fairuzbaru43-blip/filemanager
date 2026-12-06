@@ -78,8 +78,8 @@ test("login session survives page loads and is revoked by logout", async () => {
         return originalLoad.call(this, request, parent, isMain);
       };
       clearModule("../lib/auth");
-      clearModule("../api/login");
-      loginHandler = require("../api/login");
+      clearModule("../lib/api-handlers/login");
+      loginHandler = require("../lib/api-handlers/login");
     } finally {
       Module._load = originalLoad;
     }
@@ -93,10 +93,10 @@ test("login session survives page loads and is revoked by logout", async () => {
     });
     driveModule.rootFolderId = () => rootId;
     driveModule.ensureFolderInApp = async () => true;
-    for (const path of ["../api/me", "../api/files", "../api/logout"]) clearModule(path);
-    const meHandler = require("../api/me");
-    const filesHandler = require("../api/files");
-    const logoutHandler = require("../api/logout");
+    for (const path of ["../lib/api-handlers/me", "../lib/api-handlers/files", "../lib/api-handlers/logout"]) clearModule(path);
+    const meHandler = require("../lib/api-handlers/me");
+    const filesHandler = require("../lib/api-handlers/files");
+    const logoutHandler = require("../lib/api-handlers/logout");
 
     const loginResponse = response();
     await loginHandler({

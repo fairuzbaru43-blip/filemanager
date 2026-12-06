@@ -32,7 +32,7 @@ async function withUploadHandler(t, drive) {
     rootFolderId: () => "root-folder-id",
     ensureFolderInApp: async () => true
   });
-  const handlerPath = require.resolve("../api/upload");
+  const handlerPath = require.resolve("../lib/api-handlers/upload");
   const previousHandler = require.cache[handlerPath];
   delete require.cache[handlerPath];
   t.after(() => {
@@ -41,7 +41,7 @@ async function withUploadHandler(t, drive) {
     restoreDrive();
     restoreAuth();
   });
-  return require("../api/upload");
+  return require("../lib/api-handlers/upload");
 }
 
 test("resumable upload enforces 1 GiB and sends aligned chunks", async t => {
