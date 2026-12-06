@@ -26,7 +26,7 @@ async function api(path, options = {}) {
     error.status = res.status;
     if (res.status === 401 && path !== "login" && path !== "logout") {
       showLogin();
-      $("loginMessage").textContent = error.message;
+      $("loginMessage").textContent = error.message === "Browser tidak mengirim cookie sesi. Silakan login kembali." ? "" : error.message;
     }
     throw error;
   }
