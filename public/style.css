@@ -1049,3 +1049,103 @@ button.folder-name:focus-visible { text-decoration: underline; text-decoration-c
   .trash-table .trash-item-name > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .trash-table .restore-action { min-height: 34px; padding: 0 10px; font-size: 9px; }
 }
+
+/* Keep list-view action menus inside their table column at every viewport. */
+.table-card:not(.grid-mode) #fileRows td:nth-child(5) {
+  display: table-cell;
+  width: 48px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  text-align: center;
+  vertical-align: middle;
+}
+.table-card:not(.grid-mode) #fileRows tr.folder-row td:nth-child(5) {
+  display: table-cell;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+.table-card:not(.grid-mode) #fileRows td:nth-child(5) .grid-more-action {
+  display: inline-grid !important;
+  margin: 0 auto;
+}
+@media (max-width: 680px) {
+  .table-card:not(.grid-mode) table { table-layout: fixed; }
+  .table-card:not(.grid-mode) #fileRows td:first-child { width: auto; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(3) { width: 62px; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(5) { width: 42px; }
+  .table-card:not(.grid-mode) #fileRows .file-name > span:last-child,
+  .table-card:not(.grid-mode) #fileRows .file-name > .folder-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+/* Mobile list view: use an explicit three-column row layout. */
+@media (max-width: 680px) {
+  .table-card:not(.grid-mode) table,
+  .table-card:not(.grid-mode) thead,
+  .table-card:not(.grid-mode) tbody { display: block; width: 100%; }
+  .table-card:not(.grid-mode) thead tr,
+  .table-card:not(.grid-mode) #fileRows tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 68px 42px;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .table-card:not(.grid-mode) thead th,
+  .table-card:not(.grid-mode) #fileRows td { display: block; min-width: 0; box-sizing: border-box; }
+  .table-card:not(.grid-mode) thead th:nth-child(3) { grid-column: 2; }
+  .table-card:not(.grid-mode) thead th:last-child { display: none; }
+  .table-card:not(.grid-mode) #fileRows td:first-child { grid-column: 1; width: auto; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(3) { grid-column: 2; width: auto; white-space: nowrap; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(5),
+  .table-card:not(.grid-mode) #fileRows tr.folder-row td:nth-child(5) {
+    display: block;
+    grid-column: 3;
+    width: auto;
+    margin: 0;
+    padding: 4px 2px;
+    border: 0;
+    text-align: center;
+  }
+  .table-card:not(.grid-mode) #fileRows tr { border-bottom: 1px solid var(--line); }
+  .table-card:not(.grid-mode) #fileRows tr:last-child { border-bottom: 0; }
+  .table-card:not(.grid-mode) #fileRows tr td { border-bottom: 0; }
+}
+/* Mobile list rows follow the desktop table with compact columns. */
+@media (max-width: 680px) {
+  .table-card:not(.grid-mode) thead tr,
+  .table-card:not(.grid-mode) #fileRows tr {
+    grid-template-columns: minmax(0, 1fr) 44px 58px 42px;
+  }
+  .table-card:not(.grid-mode) thead th:nth-child(2),
+  .table-card:not(.grid-mode) #fileRows td:nth-child(2) {
+    display: block;
+    grid-column: 2;
+    width: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .table-card:not(.grid-mode) thead th:nth-child(3) { grid-column: 3; }
+  .table-card:not(.grid-mode) #fileRows td:first-child { grid-column: 1; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(3) { grid-column: 3; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(4) { display: none; }
+  .table-card:not(.grid-mode) #fileRows td:nth-child(5),
+  .table-card:not(.grid-mode) #fileRows tr.folder-row td:nth-child(5) { grid-column: 4; }
+  .table-card:not(.grid-mode) thead th:nth-child(2) { font-size: 8px; }
+  .table-card:not(.grid-mode) #fileRows .file-name > span:last-child,
+  .table-card:not(.grid-mode) #fileRows .file-name > .folder-name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

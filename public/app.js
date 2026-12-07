@@ -451,6 +451,7 @@ function hasDraggedFiles(event) {
     Array.from(event.dataTransfer?.types || []).includes("Files");
 }
 function showLogin() {
+  document.body.classList.remove("input-focused");
   clearTimeout(inactivityTimer);
   currentRole = null;
   currentUsername = null;
@@ -460,6 +461,7 @@ function showLogin() {
   $("appView").classList.add("hidden");
 }
 function showApp(username, role) {
+  document.body.classList.remove("input-focused");
   const identityChanged = currentUsername !== username || currentRole !== role;
   currentUsername = username;
   currentRole = role;
