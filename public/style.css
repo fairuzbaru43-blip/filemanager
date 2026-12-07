@@ -952,3 +952,100 @@ button.folder-name:focus-visible { text-decoration: underline; text-decoration-c
 .folder-history-btn:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-2); color: var(--accent-ink); }
 .folder-history-btn:disabled { opacity: .4; cursor: default; }
 @media (max-width: 430px) { .folder-history-controls { gap: 2px; margin-right: 2px; }.folder-history-btn { width: 23px; height: 23px; } }
+
+/* Use one compact overflow menu for every file row in list view */
+.table-card:not(.grid-mode) #fileRows td:nth-child(5) { text-align: right; white-space: nowrap; }
+.table-card:not(.grid-mode) #fileRows td:nth-child(5) .small-action:not(.grid-more-action) { display: none; }
+.table-card:not(.grid-mode) #fileRows td:nth-child(5) .grid-more-action { display: inline-grid !important; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); font-size: 19px; }
+.table-card:not(.grid-mode) #fileRows td:nth-child(5) .grid-more-action:hover { background: var(--surface-2); color: var(--accent-ink); }
+
+/* Center large file icons in grid cards and remove the redundant Actions heading */
+.table-card thead th:last-child { display: none; }
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) { min-height: 172px; align-content: stretch; }
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) td:first-child { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) td:nth-child(2),
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) td:nth-child(4) { display: none; }
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) .file-name {
+  display: flex;
+  width: 100%;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 28px 8px 8px;
+  box-sizing: border-box;
+  text-align: center;
+}
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) .file-icon {
+  flex: 0 0 62px;
+  width: 62px;
+  height: 54px;
+  border-radius: 15px;
+  font-size: 26px;
+}
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) .file-icon svg { width: 31px; height: 31px; }
+.table-card.grid-mode #fileRows tr:not(.folder-row):not(.has-thumbnail) .file-name > span:last-child { max-width: 100%; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; }
+
+/* ZIP error modal */
+.error-popup { width: min(400px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.error-popup::backdrop { background: rgb(15 23 42 / 42%); backdrop-filter: blur(3px); }
+.error-popup-content { display: grid; gap: 13px; padding: 22px; }
+.error-popup-content h2 { margin: 0; color: var(--danger); font-size: 17px; }
+.error-popup-content p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.error-popup-content .primary { justify-self: end; min-height: 36px; padding: 0 18px; }
+
+/* DriveBox trash page */
+.app:not(.view-trash) #trashPage { display: none; }
+.app.view-trash .dashboard-content > :not(#trashPage):not(.footnote) { display: none; }
+.app.view-trash #trashPage { display: block; min-height: calc(100vh - 110px); }
+.trash-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 24px 0 14px; }
+.trash-page-heading h2 { margin: 0; color: var(--ink); font-size: 23px; letter-spacing: -.04em; }
+.trash-page-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.trash-table { min-width: 580px; }
+.trash-table th:last-child, .trash-table td:last-child { display: table-cell; width: 110px; text-align: right; }
+.trash-table .trash-item-name { min-width: 0; }
+.trash-item-name .file-icon { flex: 0 0 32px; width: 32px; height: 32px; }
+.trash-item-name .folder-art { width: 22px; height: 19px; flex-basis: 22px; }
+.restore-action { border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); color: var(--accent-ink); }
+.restore-action:hover { background: var(--accent-soft); }
+@media (max-width: 680px) {
+  .app.view-trash .main { padding-bottom: 20px; }
+  .trash-page-heading { align-items: flex-start; margin-top: 18px; }
+  .trash-page-heading h2 { font-size: 20px; }
+  .trash-page-heading p { max-width: 240px; font-size: 9px; }
+  .trash-page-heading .secondary { flex: 0 0 auto; min-height: 34px; padding: 0 9px; font-size: 9px; }
+  .trash-table { min-width: 520px; }
+  .mobile-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mobile-nav-item { font-size: 6px; }
+  .mobile-nav-item svg { width: 17px; height: 17px; }
+}
+
+/* Profile actions are opened from the top avatar on mobile */
+@media (max-width: 680px) {
+  .mobile-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .profile-menu { top: calc(120px + env(safe-area-inset-top)); right: 12px; bottom: auto; }
+}
+
+/* Compact mobile trash cards */
+@media (max-width: 680px) {
+  .trash-card .table-wrap { overflow: visible; }
+  .trash-table { display: block; width: 100%; min-width: 0; table-layout: auto; }
+  .trash-table thead { display: none; }
+  .trash-table tbody { display: grid; gap: 8px; padding: 8px; }
+  .trash-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name action" "parent action" "type action"; align-items: center; gap: 5px 8px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
+  .trash-table tbody td,
+  .trash-table tbody td:first-child,
+  .trash-table tbody td:nth-child(2),
+  .trash-table tbody td:nth-child(3),
+  .trash-table tbody td:last-child { display: block !important; width: auto !important; min-width: 0; margin: 0; padding: 0 !important; border: 0 !important; background: transparent; font-size: 9px; }
+  .trash-table tbody td:first-child { grid-area: name; }
+  .trash-table tbody td:nth-child(2) { grid-area: parent; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+  .trash-table tbody td:nth-child(2)::before { content: "Lokasi: "; color: var(--muted); font-weight: 650; }
+  .trash-table tbody td:nth-child(3) { grid-area: type; color: var(--muted); }
+  .trash-table tbody td:nth-child(3)::before { content: "Jenis: "; font-weight: 650; }
+  .trash-table tbody td:last-child { grid-area: action; align-self: center; text-align: right; }
+  .trash-table .trash-item-name { gap: 8px; min-width: 0; font-size: 10px; }
+  .trash-table .trash-item-name > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .trash-table .restore-action { min-height: 34px; padding: 0 10px; font-size: 9px; }
+}

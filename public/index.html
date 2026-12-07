@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f6f7fb">
   <title>DriveBox — File Manager</title>
   <script src="theme-init.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261206-image-preview">
+  <link rel="stylesheet" href="style.css?v=20261207-trash-layout">
 </head>
 <body>
   <main id="loginView" class="login-shell">
@@ -44,6 +44,7 @@
         <button id="homeBtn" class="side-nav-item active" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5v-9Z"/><path d="M9 21v-7h6v7"/></svg><span>Dashboard</span></button>
         <button id="filesNavBtn" class="side-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h5l2 2h7A1.5 1.5 0 0 1 20.5 8.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z"/></svg><span>My Files</span></button>
         <button id="historyNavBtn" class="side-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>History</span></button>
+      <button id="trashNavBtn" class="side-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg><span>Sampah</span></button>
       </nav>
       <section class="sidebar-pins" aria-label="Quick access pinned folders"><div class="sidebar-section-heading"><span>Pinned folders</span><span id="pinnedCount" class="side-count">0</span></div><div id="folderTree" class="folder-tree"></div></section>
       <div class="sidebar-bottom">
@@ -77,7 +78,10 @@
           <div class="section-title-row"><div class="section-title"><span class="heading-icon recent-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><div><h2>History</h2><p>Latest files in the current folder.</p></div></div></div>
           <div id="historyFiles" class="recent-list"><div class="dashboard-empty">Loading history...</div></div>
         </section>
-        <section id="filesSection" class="files-section">
+        <section id="trashPage" class="trash-page">
+          <header class="trash-page-heading"><div><h2>Sampah</h2><p>Folder dan file yang dihapus. Pulihkan untuk mengembalikannya ke lokasi asal.</p></div><button id="refreshTrashBtn" class="secondary" type="button">Muat ulang</button></header>
+          <div class="table-card trash-card"><div class="table-heading"><span class="table-heading-icon" aria-hidden="true">⌫</span><span>Item di Sampah</span><span id="trashCount" class="file-count">0</span></div><div class="table-wrap"><table class="trash-table"><thead><tr><th>Nama</th><th>Lokasi asal</th><th>Jenis</th><th>Aksi</th></tr></thead><tbody id="trashRows"><tr><td colspan="4" class="empty">Memuat Sampah...</td></tr></tbody></table></div></div>
+        </section>        <section id="filesSection" class="files-section">
           <header class="files-section-heading"><div><div class="breadcrumbs" id="breadcrumbs"></div><h2>My files</h2><p>Browse files and folders in the current location.</p></div><div class="files-heading-actions"><select id="sortSelect" class="sort-select" aria-label="Sort files and folders"><option value="name-asc">Name (A–Z)</option><option value="name-desc">Name (Z–A)</option><option value="size-desc">Largest</option><option value="size-asc">Smallest</option><option value="newest">Newest</option><option value="oldest">Oldest</option></select><button id="newFolderBtn" class="secondary" type="button">+ Folder</button><label class="primary upload-label">Upload<input id="uploadInput" type="file" multiple hidden></label></div></header>
           <p class="drop-hint">Drop files or folders here to upload. Maximum 1 GB per file.</p><div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
           <div id="fileBrowser" class="file-browser"><div id="tableCard" class="table-card"><div class="table-heading"><span class="table-heading-icon" aria-hidden="true">▤</span><span>Folder contents</span><span id="fileCount" class="file-count">—</span><div class="file-view-switch" role="group" aria-label="File view"><button id="listViewBtn" class="file-view-button" type="button" aria-label="List view" aria-pressed="false" title="List view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button><button id="gridViewBtn" class="file-view-button active" type="button" aria-label="Grid view" aria-pressed="true" title="Grid view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button></div><button id="fileInfoToggle" class="file-info-toggle" type="button" aria-label="Show file details" aria-expanded="false" title="Show file details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Modified</th><th>Actions</th></tr></thead><tbody id="fileRows"><tr><td colspan="5" class="empty">Loading files...</td></tr></tbody></table></div></div><aside id="fileDetails" class="file-details hidden" aria-live="polite"><div class="details-top"><span class="details-icon" aria-hidden="true">✧</span><span>FILE DETAILS</span></div><h2>Choose an item</h2><p class="file-details-empty">Select a file or folder to see its details.</p></aside></div>
@@ -90,7 +94,7 @@
       <button id="mobileFilesBtn" class="mobile-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h5l2 2h7A1.5 1.5 0 0 1 20.5 8.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11Z"/></svg><span>Files</span></button>
       <button id="mobileUploadBtn" class="mobile-upload" type="button" aria-label="Upload files"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></span><small>Upload</small></button>
       <button id="mobileHistoryBtn" class="mobile-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>History</span></button>
-      <button id="mobileProfileBtn" class="mobile-nav-item" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Me</span></button>
+      <button id="mobileTrashBtn" class="mobile-nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg><span>Sampah</span></button>
     </nav>
     <div id="profileMenu" class="profile-menu hidden" role="menu" aria-label="Profile menu"><div class="profile-menu-heading"><span id="profileMenuAvatar" class="avatar">D</span><span><strong id="profileMenuName">User</strong><small id="profileMenuRole">Account</small></span></div><button id="profileThemeBtn" class="profile-menu-item" type="button"><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Theme</span></button><button id="logoutBtn" class="profile-menu-item profile-logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5.5A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19H10M14 8l4 4-4 4m4-4H9"/></svg><span>Log out</span></button></div>
     <dialog id="imagePreviewDialog" class="image-preview-dialog" aria-labelledby="imagePreviewTitle">
@@ -98,6 +102,6 @@
       <div class="image-preview-stage"><img id="imagePreviewImage" alt="" /><p id="imagePreviewError" class="image-preview-error hidden" role="status">Gambar tidak dapat ditampilkan.</p></div>
       <footer class="image-preview-actions"><a id="imagePreviewDownload" class="secondary" href="#">Unduh</a><a id="imagePreviewDriveLink" class="primary" href="#" target="_blank" rel="noopener noreferrer">Buka di Google Drive</a></footer>
     </dialog>  </div>  <div id="contextMenu" class="context-menu hidden" role="menu" aria-label="Aksi item"></div>
-  <script src="app.js?v=20261206-image-preview" defer></script>
+  <script src="app.js?v=20261207-trash-layout" defer></script>
 </body>
 </html>

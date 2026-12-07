@@ -49,15 +49,15 @@ $("passwordToggle").addEventListener("click", () => {
   input.focus();
 });
 function setNavigation(active) {
-  const desktopIds = ["homeBtn", "filesNavBtn", "historyNavBtn"];
-  const mobileMap = { dashboardSection: "mobileHomeBtn", filesSection: "mobileFilesBtn", historyPage: "mobileHistoryBtn", recentSection: "mobileHomeBtn", storageOverview: "mobileHomeBtn", pinnedDashboard: "mobileHomeBtn" };
+  const desktopIds = ["homeBtn", "filesNavBtn", "historyNavBtn", "trashNavBtn"];
+  const mobileMap = { dashboardSection: "mobileHomeBtn", filesSection: "mobileFilesBtn", historyPage: "mobileHistoryBtn", trashPage: "mobileTrashBtn", recentSection: "mobileHomeBtn", storageOverview: "mobileHomeBtn", pinnedDashboard: "mobileHomeBtn" };
   for (const id of desktopIds) {
     const button = $(id);
-    const isActive = id === ({ dashboardSection: "homeBtn", filesSection: "filesNavBtn", historyPage: "historyNavBtn", recentSection: "homeBtn", pinnedDashboard: "homeBtn", storageOverview: "homeBtn" }[active]);
+    const isActive = id === ({ dashboardSection: "homeBtn", filesSection: "filesNavBtn", historyPage: "historyNavBtn", trashPage: "trashNavBtn", recentSection: "homeBtn", pinnedDashboard: "homeBtn", storageOverview: "homeBtn" }[active]);
     button.classList.toggle("active", isActive);
     if (isActive) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
   }
-  for (const id of ["mobileHomeBtn", "mobileFilesBtn", "mobileHistoryBtn"]) {
+  for (const id of ["mobileHomeBtn", "mobileFilesBtn", "mobileHistoryBtn", "mobileTrashBtn"]) {
     const button = $(id);
     const isActive = id === mobileMap[active];
     button.classList.toggle("active", isActive);
@@ -67,32 +67,39 @@ function setNavigation(active) {
 function navigateTo(sectionId) {
   const isFilesPage = sectionId === "filesSection";
   const isHistoryPage = sectionId === "historyPage";
+  const isTrashPage = sectionId === "trashPage";
   $("appView").classList.toggle("view-files", isFilesPage);
   $("appView").classList.toggle("view-history", isHistoryPage);
+  $("appView").classList.toggle("view-trash", isTrashPage);
   activeSection = sectionId;
   setNavigation(sectionId);
-  if (isFilesPage || isHistoryPage) window.scrollTo({ top: 0, behavior: "smooth" });
-  if (isHistoryPage) loadRecentFiles(100, "historyFiles");
+  if (isFilesPage || isHistoryPage || isTrashPage) window.scrollTo({ top: 0, behavior: "smooth" });
+  if (isFilesPage) void loadFiles(currentParent, currentParent === null);
+  else if (isHistoryPage) loadRecentFiles(100, "historyFiles");
+  else if (isTrashPage) loadTrashItems();
   else if (!isFilesPage) $(sectionId).scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function openProfileMenu(button) {
   const menu = $("profileMenu");
   const opening = menu.classList.contains("hidden");
   menu.classList.toggle("hidden", !opening);
-  for (const id of ["desktopProfileBtn", "profileSidebarBtn", "mobileProfileBtn"]) $(id).setAttribute("aria-expanded", String(opening));
+  for (const id of ["desktopProfileBtn", "profileSidebarBtn"]) $(id).setAttribute("aria-expanded", String(opening));
   if (opening) button?.focus({ preventScroll: true });
 }
 function closeProfileMenu() {
   $("profileMenu").classList.add("hidden");
-  for (const id of ["desktopProfileBtn", "profileSidebarBtn", "mobileProfileBtn"]) $(id).setAttribute("aria-expanded", "false");
+  for (const id of ["desktopProfileBtn", "profileSidebarBtn"]) $(id).setAttribute("aria-expanded", "false");
 }
-$("homeBtn").addEventListener("click", () => { $("appView").classList.remove("view-files", "view-history"); activeSection = "dashboardSection"; setNavigation("dashboardSection"); loadFiles(null, true); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("homeBtn").addEventListener("click", () => { $("appView").classList.remove("view-files", "view-history", "view-trash"); activeSection = "dashboardSection"; setNavigation("dashboardSection"); renderDashboard(); if (!recentFiles.length) void loadRecentFiles(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("filesNavBtn").addEventListener("click", () => navigateTo("filesSection"));
 $("historyNavBtn").addEventListener("click", () => navigateTo("historyPage"));
+$("trashNavBtn").addEventListener("click", () => navigateTo("trashPage"));
 
 $("mobileHomeBtn").addEventListener("click", () => $("homeBtn").click());
 $("mobileFilesBtn").addEventListener("click", () => navigateTo("filesSection"));
 $("mobileHistoryBtn").addEventListener("click", () => navigateTo("historyPage"));
+$("mobileTrashBtn").addEventListener("click", () => navigateTo("trashPage"));
+$("refreshTrashBtn").addEventListener("click", loadTrashItems);
 $("mobileUploadBtn").addEventListener("click", () => $("uploadInput").click());
 $("dashboardUploadBtn").addEventListener("click", () => $("uploadInput").click());
 $("dashboardFolderBtn").addEventListener("click", () => $("newFolderBtn").click());
@@ -108,11 +115,11 @@ $("imagePreviewDialog").addEventListener("close", () => {
   $("imagePreviewError").classList.add("hidden");
   $("imagePreviewImage").classList.remove("hidden");
 });
-for (const id of ["desktopProfileBtn", "profileSidebarBtn", "mobileProfileBtn"]) {
+for (const id of ["desktopProfileBtn", "profileSidebarBtn"]) {
   $(id).addEventListener("click", event => openProfileMenu(event.currentTarget));
 }
 document.addEventListener("click", event => {
-  if (!$("profileMenu").contains(event.target) && !["desktopProfileBtn", "profileSidebarBtn", "mobileProfileBtn"].some(id => $(id).contains(event.target))) closeProfileMenu();
+  if (!$("profileMenu").contains(event.target) && !["desktopProfileBtn", "profileSidebarBtn"].some(id => $(id).contains(event.target))) closeProfileMenu();
 });
 document.addEventListener("focusin", event => {
   if (window.matchMedia("(max-width: 680px)").matches && event.target.matches("input, select, textarea")) document.body.classList.add("input-focused");
@@ -163,6 +170,31 @@ function addContextSeparator(menu) {
   const separator = document.createElement("div"); separator.className = "context-menu-separator";
   menu.append(separator);
 }
+function showErrorPopup(message) {
+  let dialog = $("errorPopup");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "errorPopup";
+    dialog.className = "error-popup";
+    const content = document.createElement("div"); content.className = "error-popup-content";
+    const title = document.createElement("h2"); title.textContent = "Tidak berhasil";
+    const detail = document.createElement("p"); detail.id = "errorPopupMessage";
+    const close = document.createElement("button"); close.type = "button"; close.className = "primary"; close.textContent = "Tutup";
+    close.addEventListener("click", () => dialog.close());
+    content.append(title, detail, close); dialog.append(content); document.body.append(dialog);
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  }
+  $("errorPopupMessage").textContent = message;
+  if (!dialog.open) dialog.showModal();
+}
+async function createFolderZip(folder) {
+  try {
+    const result = await api("zip", { method: "POST", body: JSON.stringify({ id: folder.id }) });
+    if (result.file?.parents?.includes(currentParent)) await loadFiles(currentParent);
+  } catch (error) {
+    showErrorPopup(error.message || "Gagal membuat ZIP folder.");
+  }
+}
 async function copyDriveLink(file) {
   if (!file.webViewLink) return;
   try {
@@ -179,6 +211,7 @@ async function copyDriveLink(file) {
   const destinationId = folder ? file.id : (currentParent || rootId);
 
   if (file) {
+    if (folder) addContextAction(menu, "Buat ZIP di Drive", () => createFolderZip(file));
     addContextAction(menu, "Ganti nama", () => renameItem(file));
     if (folder) {
       const pinned = pinnedFolders.some(item => item.id === file.id);
@@ -246,7 +279,6 @@ async function deleteItem(file) {
     await api("delete", { method: "POST", body: JSON.stringify({ id: file.id }) });
     await loadFiles(currentParent);
     await syncPinnedFolders();
-    showNotice("Item moved to Google Drive trash.");
   } catch (e) { showNotice(e.message, true); }
 }
 async function pasteClipboard(parentId) {
@@ -536,8 +568,7 @@ async function reorderPinnedFolders(sourceId, targetId) {
     const me = await api("me");
     if (version !== authFlowVersion) return;
     showApp(me.username, me.role);
-    await Promise.all([syncPinnedFolders(), loadStorageOverview()]);
-    await loadFiles(null, true);
+    await Promise.all([syncPinnedFolders(), loadStorageOverview(), loadRecentFiles(3)]);
   }
   catch (e) {
     if (version !== authFlowVersion) return;
@@ -557,8 +588,7 @@ $("loginForm").addEventListener("submit", async (event) => {
     if (version !== authFlowVersion) return;
     $("password").value = ""; $("loginMessage").textContent = "";
     showApp(data.username, data.role);
-    await Promise.all([syncPinnedFolders(), loadStorageOverview()]);
-    await loadFiles(null, true);
+    await Promise.all([syncPinnedFolders(), loadStorageOverview(), loadRecentFiles(3)]);
   } catch (e) {
     if (version === authFlowVersion) $("loginMessage").textContent = e.message;
   } finally {
@@ -576,7 +606,7 @@ $("logoutBtn").addEventListener("click", async () => {
     showNotice(e.message, true);
   }
 });
-$("homeBtn").addEventListener("click", () => { setPrimaryNavigation("files"); document.querySelector(".sidebar").classList.remove("show-pins"); loadFiles(null, true); });
+
 $("newFolderBtn").addEventListener("click", async () => {
   const name = prompt("Nama folder baru:");
   if (!name || !name.trim()) return;
@@ -700,7 +730,7 @@ async function loadFiles(parentId = null, reset = false, historyMode = "push") {
     if (reset || !parentId) crumbs = [{ id: rootId, name: "Semua file" }];
     recordFolderLocation(currentParent, historyMode);
     renderCrumbs(); renderFiles(); renderPinnedFolders(); renderDashboard();
-    await loadRecentFiles();
+    if (activeSection === "dashboardSection") void loadRecentFiles();
     return true;
   } catch (e) {
     if (/login|sesi/i.test(e.message)) {
@@ -853,11 +883,66 @@ function renderRecentFiles(listId = "recentFiles", files = recentFiles) {
     row.append(icon, info, actions); list.append(row);
   }
 }
+async function loadTrashItems() {
+  const tbody = $("trashRows");
+  tbody.replaceChildren();
+  const loading = document.createElement("tr"), cell = document.createElement("td");
+  cell.colSpan = 4; cell.className = "empty"; cell.textContent = "Memuat Sampah...";
+  loading.append(cell); tbody.append(loading);
+  try {
+    const data = await api("trash");
+    const items = data.items || [];
+    $("trashCount").textContent = String(items.length);
+    tbody.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("tr"), emptyCell = document.createElement("td");
+      emptyCell.colSpan = 4; emptyCell.className = "empty"; emptyCell.textContent = "Sampah kosong.";
+      empty.append(emptyCell); tbody.append(empty); return;
+    }
+    for (const item of items) {
+      const isFolder = item.mimeType === "application/vnd.google-apps.folder";
+      const row = document.createElement("tr");
+      const nameCell = document.createElement("td");
+      const name = document.createElement("div"); name.className = "file-name trash-item-name";
+      const icon = document.createElement("span"); icon.className = "file-icon";
+      if (isFolder) { icon.append(createFolderGlyph()); }
+      else {
+        const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg"); glyph.setAttribute("viewBox", "0 0 24 24"); glyph.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path"); path.setAttribute("d", "M6 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V3.5Zm8 0v4h4M9 12h6m-6 3h6");
+        glyph.append(path); icon.append(glyph);
+      }
+      const label = document.createElement("span"); label.textContent = item.name || "Item tanpa nama";
+      name.append(icon, label); nameCell.append(name); row.append(nameCell);
+      addCell(row, item.parentName || "Lokasi asal");
+      addCell(row, isFolder ? "Folder" : (item.mimeType || "File").split("/").pop());
+      const actions = document.createElement("td");
+      const restore = document.createElement("button"); restore.type = "button"; restore.className = "small-action restore-action"; restore.textContent = "Pulihkan";
+      restore.addEventListener("click", event => { event.stopPropagation(); restoreTrashItem(item); });
+      actions.append(restore); row.append(actions); tbody.append(row);
+    }
+  } catch (error) {
+    tbody.replaceChildren();
+    $("trashCount").textContent = "0";
+    showErrorPopup(error.message || "Gagal memuat Sampah.");
+  }
+}
+async function restoreTrashItem(item) {
+  try {
+    const result = await api("restore", { method: "POST", body: JSON.stringify({ id: item.id }) });
+    await loadTrashItems();
+    if (result.file?.parents?.includes(currentParent)) await loadFiles(currentParent);
+  } catch (error) {
+    showErrorPopup(error.message || "Gagal memulihkan item.");
+  }
+}
 async function loadRecentFiles(limit = 3, listId = "recentFiles") {
   const list = $(listId);
   if (!list) return;
   try {
-    const data = await api(`recent?parentId=${encodeURIComponent(currentParent || rootId || "")}&limit=${limit}`);
+    const params = new URLSearchParams({ limit: String(limit) });
+    const parentId = currentParent || rootId;
+    if (parentId) params.set("parentId", parentId);
+    const data = await api(`recent?${params}`);
     const files = Array.isArray(data.files) ? data.files : [];
     if (listId === "recentFiles") recentFiles = files;
     renderRecentFiles(listId, files);
@@ -1047,7 +1132,7 @@ function renderFiles() {
     more.title = "Menu opsi";
     more.addEventListener("click", event => { event.stopPropagation(); showContextMenu(event, file); });
     if (fileViewMode === "grid") nameCell.append(more);
-    else if (folder) actions.append(more);
+    else actions.append(more);
     tr.append(actions); tbody.append(tr);
   }
   renderFileDetails();
